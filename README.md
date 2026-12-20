@@ -38,6 +38,10 @@ Full copy: [docs/developer-manual.md](./docs/developer-manual.md)
 ### 3. How to Test
 
 There are no automatic tests yet. Check these by hand:
+<<<<<<< HEAD
+=======
+
+>>>>>>> 89fc462e5353ab2b7c2160e4a3e791f95b9c6493
 1. Open Home, Dashboard, and About and check for no red errors in DevTools Console.
 2. Search `AAPL` to make sure the chart loads.
 3. Add a stock, refresh the page to confirm it stays saved, then delete it.
@@ -54,11 +58,22 @@ There are no automatic tests yet. Check these by hand:
 ### 5. Known Bugs & Future Ideas
 
 **Known bugs:**
+<<<<<<< HEAD
+=======
+
+>>>>>>> 89fc462e5353ab2b7c2160e4a3e791f95b9c6493
 - Saving lots of stocks can hit Alpha Vantage's free rate limit and show `N/A`.
 - Error checks on the watchlist load can be stricter, and row click handlers should be cleaned up.
 - No automated tests yet.
 
 **Future ideas:**
+<<<<<<< HEAD
 - Cache stock responses on the server so fewer API calls are made.
 - Add a way to edit a target price without deleting the stock.
 - Block duplicate tickers and add automated tests.
+=======
+
+- Cache stock responses on the server so fewer API calls are made.
+- Add a way to edit a target price without deleting the stock.
+- Block duplicate tickers and add automated tests.
+>>>>>>> 89fc462e5353ab2b7c2160e4a3e791f95b9c6493

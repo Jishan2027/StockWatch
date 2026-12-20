@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StockWatch — Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  </head>
+  <body>
+    <nav>
+      <a class="brand" href="home.html">StockWatch</a>
+      <div class="links">
+        <a href="home.html">Home</a>
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="about.html">About</a>
+      </div>
+    </nav>
+
+    <main class="container">
+      <div class="card">
+        <h2>Look Up Stock Price & 14-Day Trend</h2>
+        <form id="searchForm" class="search-row">
+          <input
+            type="text"
+            id="symbolInput"
+            placeholder="Enter ticker (e.g. AAPL)"
+            value="AAPL"
+            required
+          />
+          <button type="submit" class="btn">Load Stock</button>
+        </form>
+
+        <div id="stockStats" class="stats-grid"></div>
+        <canvas id="stockChart" height="100"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>Add to Watchlist</h2>
+        <form id="watchlistForm" class="form-row">
+          <input
+            type="text"
+            id="watchTicker"
+            placeholder="Ticker (e.g. MSFT)"
+            required
+          />
+          <input
+            type="number"
+            id="watchTarget"
+            placeholder="Target Price ($)"
+            step="0.01"
+            required
+          />
+          <button type="submit" class="btn">Save Stock</button>
+        </form>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Ticker</th>
+              <th>Target Price</th>
+              <th>Current Price</th>
+              <th>Added</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="watchlistBody"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <script src="dashboard.js"></script>
+  </body>
+</html>
