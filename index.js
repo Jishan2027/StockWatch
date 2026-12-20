@@ -17,66 +17,101 @@ const supabaseKey = process.env.SUPABASE_KEY;
 const supabase = supabaseClient.createClient(supabaseUrl, supabaseKey);
 
 app.get('/', (req, res) => {
-  res.sendFile('public/Customers.html', { root: __dirname });
+  res.sendFile('public/home.html', { root: __dirname });
 });
 
-app.get('/customers', async (req, res) => {
-  console.log('Attempting to get all Customers');
-
-  const { data, error } = await supabase.from('customer').select();
+// ENDPOINT  (GET): Fetch all saved stocks from your Supabase 'watchlist' table
+app.get('/api/watchlist', async (req, res) => {
+  const { data, error } = await supabase
+    .from('watchlist')
+    .select('*')
+    .order('created_at', { ascending: false });
 
   if (error) {
-    console.log(`Error: ${JSON.stringify(error)}`);
-    res.statusCode = 500;
-    res.json({
-      message: 'An error occurred when attempting to retrieve your data',
-    });
-  } else {
-    console.log(`Recieved Data: ${JSON.stringify(data)}`);
-    res.json(data);
+    console.error('Supabase GET Error:', error);
+    return res.status(500).json({ message: 'Failed to retrieve watchlist' });
   }
+  res.json(data);
 });
 
-app.post('/customer', async (req, res) => {
-  console.log('Attempting to add Customer');
-  console.log(`Request: ${JSON.stringify(req.body)}`);
+// ENDPOINT (POST): Save a new stock ticker & target price into Supabase
+app.post('/api/watchlist', async (req, res) => {
+  const ticker = req.body.ticker ? req.body.ticker.toUpperCase().trim() : '';
+  const targetPrice = parseFloat(req.body.target_price);
 
-  const firstName = req.body.firstName;
-  const lastName = req.body.lastName;
-  const state = req.body.state;
-
-  if (!isValidStateAbbreviation(state)) {
-    console.log(`State: ${state} is Invalid`);
-    res.statusCode = 400;
-    res.json({
-      message: `${state} is not a valid 2 Letter Abbreviation for a state`,
-    });
-    return;
+  if (!ticker || isNaN(targetPrice)) {
+    return res.status(400).json({ message: 'Valid ticker and target price are required' });
   }
 
   const { data, error } = await supabase
-    .from('customer')
-    .insert([
-      {
-        customer_first_name: firstName,
-        customer_last_name: lastName,
-        customer_state: state,
-      },
-    ])
+    .from('watchlist')
+    .insert([{ ticker: ticker, target_price: targetPrice }])
     .select();
 
   if (error) {
-    console.log(`Error: ${JSON.stringify(error)}`);
-    res.statusCode = 500;
+    console.error('Supabase POST Error:', error);
+    return res.status(500).json({ message: 'Failed to save stock to watchlist' });
+  }
+  res.json(data);
+});
+
+// ENDPOINT (DELETE): Remove a stock from your Supabase watchlist
+app.delete('/api/watchlist/:id', async (req, res) => {
+  const { id } = req.params;
+  const { error } = await supabase.from('watchlist').delete().eq('id', id);
+
+  if (error) {
+    return res.status(500).json({ message: 'Failed to delete stock' });
+  }
+  res.json({ message: 'Deleted successfully' });
+});
+
+// ENDPOINT (GET): Fetch 14 days of stock history from Alpha Vantage
+app.get('/api/stock', async (req, res) => {
+  const symbol = req.query.symbol ? req.query.symbol.toUpperCase().trim() : 'AAPL';
+  const apiKey = process.env.ALPHAVANTAGE_KEY;
+  const url = `https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=${symbol}&apikey=${apiKey}`;
+
+  try {
+    const response = await fetch(url);
+    const rawData = await response.json();
+
+    if (rawData['Note'] || rawData['Information']) {
+      return res.status(429).json({ message: 'Alpha Vantage rate limit reached. Try again shortly.' });
+    }
+    if (!rawData['Time Series (Daily)']) {
+      return res.status(404).json({ message: `No stock data found for symbol: ${symbol}` });
+    }
+
+    const timeSeries = rawData['Time Series (Daily)'];
+    const dates = Object.keys(timeSeries).slice(0, 14).reverse();
+
+    const latestDate = dates[dates.length - 1];
+    const prevDate = dates[dates.length - 2];
+
+    const latestClose = parseFloat(timeSeries[latestDate]['4. close']);
+    const prevHigh = parseFloat(timeSeries[prevDate]['2. high']);
+    const prevLow = parseFloat(timeSeries[prevDate]['3. low']);
+
+    const history = dates.map((date) => ({
+      date,
+      close: parseFloat(timeSeries[date]['4. close']),
+    }));
+
     res.json({
-      message: 'An error occurred when attempting to save your data',
+      symbol,
+      latestDate,
+      latestClose,
+      prevHigh,
+      prevLow,
+      history,
     });
-  } else {
-    console.log(`Saved Data: ${JSON.stringify(data)}`);
-    res.json(data);
+  } catch (err) {
+    console.error('Alpha Vantage Fetch Error:', err);
+    res.status(500).json({ message: 'Error fetching external stock data' });
   }
 });
 
 app.listen(port, () => {
-  console.log(`App is available on port: ${port}`);
+  console.log(`StockWatch running at http://localhost:${port}`);
 });

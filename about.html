@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StockWatch — About</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <nav>
+      <a class="brand" href="home.html">StockWatch</a>
+      <div class="links">
+        <a href="home.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="about.html" class="active">About</a>
+      </div>
+    </nav>
+
+    <main class="container">
+      <div class="card">
+        <h2>About StockWatch</h2>
+        <p style="color: #cbd5e1; line-height: 1.6; margin-bottom: 1rem">
+          StockWatch is a full-stack web application built for INST377 that lets
+          users search daily stock performance and maintain a cloud-persisted
+          watchlist with custom target prices.
+        </p>
+        <ul style="color: #cbd5e1; line-height: 1.8; margin-left: 1.25rem">
+          <li>
+            <strong>Backend:</strong> Node.js + Express REST API deployed on
+            Vercel
+          </li>
+          <li>
+            <strong>Database:</strong> Supabase storing ticker
+            symbols and target prices
+          </li>
+          <li>
+            <strong>External API:</strong> Alpha Vantage daily time series
+            market data
+          </li>
+          <li>
+            <strong>Frontend Libraries:</strong> Chart.js for interactive line
+            charts and SweetAlert2 for user notifications
+          </li>
+        </ul>
+      </div>
+    </main>
+  </body>
+</html>
